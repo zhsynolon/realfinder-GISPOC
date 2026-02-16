@@ -92,6 +92,19 @@ Tools commonly used:
 - **osmium-tool** (`osmium tags-filter`, `osmium extract`)
 - **osm2pgsql** or **imposm3** to load into PostGIS for spatial joins
 
+### Alternative: build a local geocoder (Nominatim) and derive hierarchy from it
+If you don’t want to manage boundary selection + spatial joins yourself, you can build a local **Nominatim** instance from OSM and then:
+- for each building (or for each of your own property coordinates), call **reverse geocoding**
+- use the returned `address` components (country/city/suburb/etc) to create/fill `address_nodes`
+
+Tradeoffs:
+- Pros: hierarchy logic is “pre-baked”
+- Cons: Nominatim setup is heavy; still won’t magically provide apartment/unit registries.
+
+### Small-area extracts via Overpass (good for prototyping)
+Overpass API can fetch “just buildings + boundaries” for a small polygon (e.g., a community),
+but it’s not ideal for whole-city bulk ingestion due to rate limits and timeouts.
+
 ### C) Build hierarchy via spatial joins (not via “explicit links”)
 Because OSM doesn’t consistently encode “belongs-to”, you compute it:
 - building centroid \(ST_PointOnSurface\) inside neighbourhood polygon
